@@ -1,0 +1,792 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BUNKER · Global Crisis Council</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0c10;
+            color: #eceff4;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+        
+        /* ===== NAVIGATION ===== */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: #0e1219ee;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 16px;
+            border-bottom: 2px solid #ff5e00;
+        }
+        .nav-btn {
+            background: transparent;
+            border: 2px solid #ff5e0066;
+            color: #e6dcc8;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-btn:hover { background: #ff5e0044; border-color: #ff5e00; }
+        .nav-btn.active {
+            background: #ff5e00;
+            color: #fff;
+            border-color: #ff5e00;
+        }
+        
+        /* ===== PAGES ===== */
+        .page {
+            display: none;
+            padding: 30px 5% 60px;
+        }
+        .page.active-page { display: block; }
+        
+        /* ===== HOME ===== */
+        .bunker-hero {
+            text-align: center;
+            padding: 80px 20px 50px;
+        }
+        .bunker-hero h1 {
+            font-size: 5rem;
+            color: #ff5e00;
+            letter-spacing: 10px;
+        }
+        .bunker-hero p {
+            color: #ffc285;
+            font-size: 1.3rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 42px;
+            background: #ff5e00;
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.2s;
+        }
+        .btn:hover { background: #ff7f32; transform: scale(1.03); }
+        .btn-secondary {
+            background: #2a2f3c;
+            border: 2px solid #ff5e0066;
+        }
+        .btn-secondary:hover { background: #3d4555; }
+        
+        /* ===== ROOMS ===== */
+        .rooms-panel {
+            background: #181e27;
+            border-radius: 32px;
+            padding: 30px;
+            max-width: 700px;
+            margin: 20px auto;
+            border: 1px solid #ff5e0055;
+            text-align: center;
+        }
+        .rooms-panel h2 { color: #ff8c42; margin-bottom: 16px; }
+        .rooms-panel input {
+            width: 70%;
+            padding: 14px 20px;
+            background: #1e2632;
+            border: 1px solid #3d4555;
+            border-radius: 50px;
+            color: #f0f4fc;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        .rooms-panel input:focus { outline: 2px solid #ff5e00; border-color: #ff5e00; }
+        .room-code-display {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ff5e00;
+            background: #0a0d12;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 16px 0;
+            letter-spacing: 8px;
+            border: 2px dashed #ff5e00;
+        }
+        .room-status {
+            background: #11161f;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 16px 0;
+            border-left: 4px solid #ff5e00;
+        }
+        .player-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+        .player-tag {
+            background: #2a2f3c;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            border: 1px solid #ff5e0066;
+        }
+        .player-tag.you { border-color: #ff5e00; background: #ff5e0022; }
+        .room-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+        .room-actions .btn { margin-top: 0; }
+        
+        /* ===== RULES ===== */
+        .rule-box {
+            background: #1a1e26;
+            padding: 20px 28px;
+            margin-bottom: 18px;
+            border-left: 6px solid #ff5e00;
+            border-radius: 16px;
+        }
+        .rule-box h3 { color: #ffb57c; margin-bottom: 6px; }
+        
+        /* ===== VOCABULARY ===== */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .vocab-card {
+            background: #181e26;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid #2d3748;
+        }
+        .vocab-card h3 {
+            color: #ff8c42;
+            border-bottom: 2px solid #ff5e00;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .vocab-card ul { list-style: none; }
+        .vocab-card li {
+            padding: 4px 0;
+            border-bottom: 1px solid #2a2f3c33;
+        }
+        .vocab-en { color: #d8dee9; }
+        .vocab-ru { color: #b0bcca; font-size: 0.85rem; display: block; padding-left: 12px; }
+        
+        /* ===== GAME ===== */
+        .draw-panel {
+            background: #181e27;
+            border-radius: 32px;
+            padding: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+            border: 1px solid #ff5e0055;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 18px 0;
+        }
+        .draw-btn {
+            background: #2a2f3c;
+            border: none;
+            color: #ffe0b5;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .draw-btn:hover { background: #ff5e00; color: white; }
+        .card-output {
+            background: #0a0d12;
+            border-radius: 20px;
+            padding: 18px;
+            margin: 16px 0;
+            border-left: 6px solid #ff5e00;
+        }
+        .inventory-area {
+            background: #11161f;
+            border-radius: 20px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+        .inventory-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding: 6px 2px;
+        }
+        .saved-card-item {
+            background: #202633;
+            border-radius: 16px;
+            padding: 10px 14px;
+            width: 250px;
+            border-left: 4px solid #ff8c42;
+            font-size: 0.85rem;
+        }
+        .saved-card-item strong { color: #ffbd7f; font-size: 0.7rem; }
+        .delete-card {
+            background: #4e2a2a;
+            border: none;
+            color: #ffab7b;
+            border-radius: 50px;
+            padding: 2px 10px;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        .delete-card:hover { background: #ff4d4d; color: white; }
+        .clear-btn {
+            background: #00000077;
+            border: 1px solid #ff5e00;
+            color: #ffb77c;
+            padding: 6px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .footer {
+            background: black;
+            padding: 24px;
+            text-align: center;
+            border-top: 1px solid #ff5e0040;
+        }
+        
+        @media (max-width: 700px) {
+            .bunker-hero h1 { font-size: 3rem; }
+            .rooms-panel input { width: 90%; }
+            .room-code-display { font-size: 1.8rem; letter-spacing: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="top-nav">
+    <button class="nav-btn active" onclick="showPage('home')">🏠 Home</button>
+    <button class="nav-btn" onclick="showPage('rooms')">🚪 Rooms</button>
+    <button class="nav-btn" onclick="showPage('rules')">📜 Rules</button>
+    <button class="nav-btn" onclick="showPage('vocabulary')">📚 Vocabulary</button>
+    <button class="nav-btn" onclick="showPage('game')">🎲 Game</button>
+</nav>
+
+<!-- ===== PAGE: HOME ===== -->
+<div id="page-home" class="page active-page">
+    <div class="bunker-hero">
+        <h1>BUNKER</h1>
+        <p>GLOBAL CRISIS COUNCIL · REBUILD THE WORLD ORDER</p>
+        <button class="btn" onclick="showPage('rooms')">🚪 JOIN A ROOM</button>
+        <br>
+        <button class="btn btn-secondary" onclick="showPage('game')">🎯 ENTER THE VAULT</button>
+    </div>
+</div>
+
+<!-- ===== PAGE: ROOMS ===== -->
+<div id="page-rooms" class="page">
+    <h2 style="color:#ff8c42; text-align:center; border-bottom:2px solid #ff5e00; padding-bottom:10px;">🚪 GAME ROOMS</h2>
+    <p style="text-align:center; color:#b0c4d0; margin:12px 0;">Create a room or join existing with a code.</p>
+    
+    <div class="rooms-panel">
+        <h2>🎯 Create New Room</h2>
+        <button class="btn" onclick="createRoom()">🆕 Create Room</button>
+        
+        <div id="createdRoomInfo" style="display:none; margin-top:16px;">
+            <p style="color:#b0c4d0;">Your room code:</p>
+            <div class="room-code-display" id="roomCodeDisplay">XXXX</div>
+            <button class="btn btn-secondary" onclick="copyRoomCode()">📋 Copy Code</button>
+            <button class="btn" onclick="joinRoomFromCode()" style="margin-left:10px;">🔑 Enter My Room</button>
+        </div>
+    </div>
+    
+    <div class="rooms-panel">
+        <h2>🔑 Join Existing Room</h2>
+        <input type="text" id="joinRoomInput" placeholder="Enter room code (e.g. BUNKER)" maxlength="20" style="text-transform:uppercase;" />
+        <br><br>
+        <button class="btn" onclick="joinRoom()">🔑 Join Room</button>
+        
+        <div id="joinRoomStatus" class="room-status" style="display:none;"></div>
+    </div>
+    
+    <div class="rooms-panel" id="activeRoomPanel" style="display:none;">
+        <h2>📍 Your Current Room</h2>
+        <div class="room-code-display" id="activeRoomCode">—</div>
+        <div id="roomPlayersList" class="player-list">
+            <span class="player-tag you">👤 You (Host)</span>
+        </div>
+        <div class="room-actions">
+            <button class="btn" onclick="startGameInRoom()">🎲 Start Game in Room</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">🚪 Leave Room</button>
+        </div>
+        <p style="font-size:0.8rem; color:#6a7a8a; margin-top:8px;">Share the room code with other players so they can join.</p>
+    </div>
+</div>
+
+<!-- ===== PAGE: RULES ===== -->
+<div id="page-rules" class="page">
+    <h2 style="color:#ff8c42; border-bottom:2px solid #ff5e00; padding-bottom:10px;">📜 BUNKER PROTOCOL</h2>
+    <div class="rule-box"><h3>🎯 Objective</h3><p>Become a member of the <strong>Global Crisis Council</strong>. Use diplomacy, secret missions & English fluency.</p></div>
+    <div class="rule-box"><h3>👥 Players</h3><p>4–15 players. Each gets <strong>unique</strong> cards: Role, Language, Biography, Personality, Weakness, Luggage + Secret Mission.</p></div>
+    <div class="rule-box"><h3>🔁 Round 1</h3><p>Self-Introduction: 1–2 min speech in English.</p></div>
+    <div class="rule-box"><h3>🗣️ Round 2</h3><p>Q&A, negotiations, form alliances.</p></div>
+    <div class="rule-box"><h3>🌪️ Round 3</h3><p>Crisis Event — solve collectively.</p></div>
+    <div class="rule-box"><h3>🏆 Final Vote</h3><p>Vote for the most competent members.</p></div>
+</div>
+
+<!-- ===== PAGE: VOCABULARY ===== -->
+<div id="page-vocabulary" class="page">
+    <h2 style="color:#ff8c42; border-bottom:2px solid #ff5e00; padding-bottom:10px;">📚 DIPLOMATIC VOCABULARY</h2>
+    <p style="margin:12px 0; color:#b0c4d0;">Key terms for International Relations.</p>
+    <div id="vocabContainer" class="vocab-grid"></div>
+</div>
+
+<!-- ===== PAGE: GAME ===== -->
+<div id="page-game" class="page">
+    <div class="draw-panel">
+        <h2 style="color:#ff8c42; text-align:center;">🎲 DRAW & SAVE YOUR CARDS</h2>
+        <p style="text-align:center; margin-bottom:10px;">
+            Each player gets <strong>unique</strong> cards.
+            <span id="roomInfoDisplay" style="display:block; font-size:0.85rem; color:#b0c4d0; margin-top:4px;"></span>
+        </p>
+
+        <div class="button-group">
+            <button class="draw-btn" onclick="drawCard('role')">🎭 Role</button>
+            <button class="draw-btn" onclick="drawCard('language')">🗣️ Language</button>
+            <button class="draw-btn" onclick="drawCard('biography')">📜 Biography</button>
+            <button class="draw-btn" onclick="drawCard('achievement')">🏅 Achievement</button>
+            <button class="draw-btn" onclick="drawCard('luggage')">🎒 Luggage</button>
+            <button class="draw-btn" onclick="drawCard('weakness')">⚠️ Weakness</button>
+            <button class="draw-btn" onclick="drawCard('personality')">🧠 Personality</button>
+            <button class="draw-btn" onclick="drawCard('secret')">🤫 Secret</button>
+            <button class="draw-btn" onclick="drawCard('crisis')">🌪️ Crisis</button>
+        </div>
+
+        <div class="card-output">
+            <div id="categoryLabel" style="color:#ffb07c; font-weight:600;">⚡ LATEST CARD</div>
+            <h4 id="cardTitle" style="color:#f0e6d0;">—</h4>
+            <p id="cardDescription" style="color:#c8d0dc;">Click a button above.</p>
+        </div>
+
+        <div class="inventory-area">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+                <div style="font-size:1.4rem; font-weight:700; color:#ffaa66;">📦 MY INVENTORY</div>
+                <button onclick="clearInventory()" class="clear-btn">🗑️ Clear all</button>
+            </div>
+            <div id="inventoryGrid" class="inventory-grid">
+                <div style="color:#aaa; padding:12px;">No cards yet.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>🌍 BUNKER · Global Crisis Council · Designed for ДВФУ</p>
+</footer>
+
+<script>
+    // ===========================
+    // 1. NAVIGATION
+    // ===========================
+    function showPage(pageId) {
+        var pages = document.querySelectorAll('.page');
+        for (var i = 0; i < pages.length; i++) {
+            pages[i].classList.remove('active-page');
+        }
+        var target = document.getElementById('page-' + pageId);
+        if (target) {
+            target.classList.add('active-page');
+        }
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].classList.remove('active');
+        }
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var k = 0; k < navBtns.length; k++) {
+            var btn = navBtns[k];
+            if (btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf(pageId) !== -1) {
+                btn.classList.add('active');
+            }
+        }
+        if (pageId === 'game') {
+            updateRoomInfoDisplay();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===========================
+    // 2. VOCABULARY
+    // ===========================
+    var vocabData = [
+        { title: "Diplomacy & IR", words: [
+            ["international relations", "международные отношения"],
+            ["foreign policy", "внешняя политика"],
+            ["diplomacy", "дипломатия"],
+            ["ambassador", "посол"],
+            ["negotiations", "переговоры"],
+            ["agreement", "соглашение"],
+            ["treaty", "договор"]
+        ]},
+        { title: "State & Sovereignty", words: [
+            ["state", "государство"],
+            ["sovereignty", "суверенитет"],
+            ["independence", "независимость"],
+            ["government", "правительство"],
+            ["constitution", "конституция"],
+            ["democracy", "демократия"]
+        ]},
+        { title: "International Organizations", words: [
+            ["United Nations / UN", "ООН"],
+            ["UN Security Council", "СБ ООН"],
+            ["European Union / EU", "ЕС"],
+            ["NATO", "НАТО"],
+            ["peacekeeping mission", "миротворческая миссия"]
+        ]},
+        { title: "Conflict & Security", words: [
+            ["security", "безопасность"],
+            ["conflict", "конфликт"],
+            ["ceasefire", "прекращение огня"],
+            ["peacekeeping", "миротворчество"],
+            ["terrorism", "терроризм"]
+        ]},
+        { title: "Economics & Globalization", words: [
+            ["global economy", "мировая экономика"],
+            ["sustainable development", "устойчивое развитие"],
+            ["globalization", "глобализация"],
+            ["soft power", "мягкая сила"],
+            ["sanctions", "санкции"]
+        ]},
+        { title: "Human Rights & Environment", words: [
+            ["human rights", "права человека"],
+            ["refugee", "беженец"],
+            ["climate change", "изменение климата"],
+            ["renewable energy", "возобновляемая энергия"]
+        ]},
+        { title: "Useful Verbs", words: [
+            ["to negotiate", "вести переговоры"],
+            ["to cooperate", "сотрудничать"],
+            ["to support", "поддерживать"],
+            ["to oppose", "выступать против"],
+            ["to condemn", "осуждать"],
+            ["to resolve", "разрешать"],
+            ["to prevent", "предотвращать"]
+        ]},
+        { title: "Useful Adjectives", words: [
+            ["international", "международный"],
+            ["global", "глобальный"],
+            ["diplomatic", "дипломатический"],
+            ["strategic", "стратегический"],
+            ["humanitarian", "гуманитарный"],
+            ["peaceful", "мирный"],
+            ["sustainable", "устойчивый"]
+        ]},
+        { title: "Academic Vocabulary", words: [
+            ["issue", "проблема"],
+            ["argument", "аргумент"],
+            ["analysis", "анализ"],
+            ["impact", "влияние"],
+            ["consequence", "последствие"],
+            ["challenge", "вызов"],
+            ["opportunity", "возможность"]
+        ]}
+    ];
+
+    function renderVocabulary() {
+        var container = document.getElementById('vocabContainer');
+        if (!container) return;
+        var html = '';
+        for (var i = 0; i < vocabData.length; i++) {
+            var section = vocabData[i];
+            html += '<div class="vocab-card"><h3>' + section.title + '</h3><ul>';
+            for (var j = 0; j < section.words.length; j++) {
+                html += '<li><span class="vocab-en">' + section.words[j][0] + '</span><span class="vocab-ru">' + section.words[j][1] + '</span></li>';
+            }
+            html += '</ul></div>';
+        }
+        container.innerHTML = html;
+    }
+
+    // ===========================
+    // 3. ROOM SYSTEM
+    // ===========================
+    var currentRoom = null;
+    var currentPlayerName = 'Player_' + Math.floor(Math.random() * 1000);
+    var roomPlayers = [];
+
+    function loadRoomState() {
+        var saved = localStorage.getItem('bunker_room');
+        if (saved) {
+            try {
+                var data = JSON.parse(saved);
+                currentRoom = data.room;
+                roomPlayers = data.players || [];
+                if (currentRoom) {
+                    updateRoomUI();
+                }
+            } catch(e) {}
+        }
+    }
+
+    function saveRoomState() {
+        localStorage.setItem('bunker_room', JSON.stringify({
+            room: currentRoom,
+            players: roomPlayers
+        }));
+    }
+
+    function generateRoomCode() {
+        var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        var code = '';
+        for (var i = 0; i < 6; i++) {
+            code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+    }
+
+    function createRoom() {
+        var code = generateRoomCode();
+        currentRoom = code;
+        roomPlayers = [currentPlayerName];
+        saveRoomState();
+        updateRoomUI();
+        
+        document.getElementById('roomCodeDisplay').textContent = code;
+        document.getElementById('createdRoomInfo').style.display = 'block';
+        
+        alert('✅ Room created! Code: ' + code + '\nShare this code with other players.');
+        showPage('rooms');
+    }
+
+    function joinRoom() {
+        var input = document.getElementById('joinRoomInput');
+        var code = input.value.trim().toUpperCase();
+        if (!code) {
+            alert('Please enter a room code.');
+            return;
+        }
+        joinRoomWithCode(code);
+    }
+
+    function joinRoomFromCode() {
+        var code = document.getElementById('roomCodeDisplay').textContent;
+        if (code && code !== 'XXXX') {
+            joinRoomWithCode(code);
+        }
+    }
+
+    function joinRoomWithCode(code) {
+        currentRoom = code;
+        if (!roomPlayers.includes(currentPlayerName)) {
+            roomPlayers.push(currentPlayerName);
+        }
+        saveRoomState();
+        updateRoomUI();
+        
+        document.getElementById('joinRoomStatus').style.display = 'block';
+        document.getElementById('joinRoomStatus').innerHTML = '✅ Joined room <strong>' + code + '</strong>!';
+        document.getElementById('joinRoomStatus').style.borderLeftColor = '#4caf50';
+        
+        alert('✅ Joined room: ' + code);
+        showPage('rooms');
+    }
+
+    function leaveRoom() {
+        if (confirm('Leave the current room?')) {
+            currentRoom = null;
+            roomPlayers = [];
+            saveRoomState();
+            updateRoomUI();
+            document.getElementById('joinRoomStatus').style.display = 'none';
+            alert('✅ Left room.');
+            showPage('rooms');
+        }
+    }
+
+    function updateRoomUI() {
+        var panel = document.getElementById('activeRoomPanel');
+        var codeDisplay = document.getElementById('activeRoomCode');
+        var playersList = document.getElementById('roomPlayersList');
+        
+        if (currentRoom) {
+            panel.style.display = 'block';
+            codeDisplay.textContent = currentRoom;
+            
+            var html = '';
+            for (var i = 0; i < roomPlayers.length; i++) {
+                var isYou = roomPlayers[i] === currentPlayerName;
+                html += '<span class="player-tag' + (isYou ? ' you' : '') + '">' + (isYou ? '👤 ' : '') + roomPlayers[i] + '</span>';
+            }
+            playersList.innerHTML = html || '<span style="color:#aaa;">No players yet</span>';
+        } else {
+            panel.style.display = 'none';
+        }
+        
+        updateRoomInfoDisplay();
+    }
+
+    function updateRoomInfoDisplay() {
+        var el = document.getElementById('roomInfoDisplay');
+        if (el) {
+            if (currentRoom) {
+                el.textContent = '📍 Room: ' + currentRoom + ' | Players: ' + roomPlayers.length;
+            } else {
+                el.textContent = '📍 Not in a room. Go to Rooms to join or create one.';
+            }
+        }
+    }
+
+    function startGameInRoom() {
+        if (!currentRoom) {
+            alert('Please join or create a room first.');
+            return;
+        }
+        if (roomPlayers.length < 2) {
+            alert('Need at least 2 players to start! Invite more players with code: ' + currentRoom);
+            return;
+        }
+        alert('🎮 Starting game in room ' + currentRoom + '!\nPlayers: ' + roomPlayers.join(', '));
+        showPage('game');
+    }
+
+    function copyRoomCode() {
+        var code = document.getElementById('roomCodeDisplay').textContent;
+        if (code && code !== 'XXXX') {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code).then(function() {
+                    alert('✅ Room code copied to clipboard: ' + code);
+                }).catch(function() {
+                    fallbackCopy(code);
+                });
+            } else {
+                fallbackCopy(code);
+            }
+        }
+    }
+
+    function fallbackCopy(text) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('✅ Room code copied: ' + text);
+    }
+
+    // ===========================
+    // 4. GAME CARDS
+    // ===========================
+    var cardDB = {
+        role: ["UN High Commissioner for Refugees", "Chief Cyber Defense Officer", "Ex-Military General", "Global Health Director", "Mars Colony Architect", "Human Rights Ombudsperson"],
+        language: ["Polyglot: English, Mandarin, Arabic", "English + French + Russian", "German & Nordic languages", "Hindi + Swahili", "English + Japanese"],
+        biography: ["Escaped collapsed regime, fights for democracy", "War correspondent exposed 3 crises", "Tech billionaire, controversial past", "Former child soldier turned activist", "Climate refugee turned diplomat"],
+        achievement: ["🏅 Nobel Peace Prize", "🔥 Corruption scandal leak", "⭐ Renewable energy grid", "🏆 Global Communicator Award", "📜 Human rights charter author"],
+        luggage: ["📡 Satellite Uplink", "💊 Medical Stockpile", "📂 Secret Dossier", "🌾 Cryogenic Seed Vault", "📻 Pirate Radio"],
+        weakness: ["Paranoid: trusts no one", "Physical frailty", "Past corruption scandal", "Hot temper", "Technologically illiterate"],
+        personality: ["Visionary", "Pragmatic realist", "Empathetic healer", "Charismatic orator", "Stoic commander"],
+        secret: ["Stop new army", "Human Rights Foundation", "Tech supremacy", "One World Government", "Secretly restore old regime", "English as official language", "Expose another's secret", "Mars independence"],
+        crisis: ["Breaking News: Country refuses council", "Cyberattack: Tech bonus", "Humanitarian Crisis", "Trust Vote", "Emergency Speech", "Constitution Round", "Spy Alert", "Peace Talks"]
+    };
+
+    var typeLabels = {
+        role: "🎭 ROLE",
+        language: "🗣️ LANGUAGE",
+        biography: "📜 BIOGRAPHY",
+        achievement: "🏅 ACHIEVEMENT",
+        luggage: "🎒 LUGGAGE",
+        weakness: "⚠️ WEAKNESS",
+        personality: "🧠 PERSONALITY",
+        secret: "🤫 SECRET MISSION",
+        crisis: "🌪️ CRISIS EVENT"
+    };
+
+    var inventory = [];
+
+    function loadInventory() {
+        var stored = localStorage.getItem('bunker_inventory_' + currentPlayerName);
+        if (stored) {
+            try { inventory = JSON.parse(stored); } catch(e) { inventory = []; }
+        } else {
+            inventory = [];
+        }
+        renderInventory();
+    }
+
+    function saveInventory() {
+        localStorage.setItem('bunker_inventory_' + currentPlayerName, JSON.stringify(inventory));
+    }
+
+    function drawCard(type) {
+        if (!cardDB[type]) return;
+        var possible = cardDB[type];
+        var drawn = possible[Math.floor(Math.random() * possible.length)];
+        
+        inventory.unshift({ type: type, text: drawn, label: typeLabels[type] || type });
+        saveInventory();
+        renderInventory();
+        
+        document.getElementById('categoryLabel').innerHTML = '✨ ' + (typeLabels[type] || type) + ' · SAVED';
+        document.getElementById('cardTitle').innerHTML = drawn;
+        document.getElementById('cardDescription').innerHTML = 'Added to your inventory.';
+    }
+
+    function deleteCard(index) {
+        if (index >= 0 && index < inventory.length) {
+            inventory.splice(index, 1);
+            saveInventory();
+            renderInventory();
+        }
+    }
+
+    function clearInventory() {
+        inventory = [];
+        saveInventory();
+        renderInventory();
+    }
+
+    function renderInventory() {
+        var container = document.getElementById('inventoryGrid');
+        if (!container) return;
+        if (inventory.length === 0) {
+            container.innerHTML = '<div style="color:#aaa; padding:12px;">No cards yet. Draw some!</div>';
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < inventory.length; i++) {
+            var item = inventory[i];
+            html += '<div class="saved-card-item">';
+            html += '<strong>' + (item.label || item.type) + '</strong><br>';
+            html += item.text;
+            html += '<button class="delete-card" onclick="deleteCard(' + i + ')">✖</button>';
+            html += '</div>';
+        }
+        container.innerHTML = html;
+    }
+
+    // ===========================
+    // INIT
+    // ===========================
+    renderVocabulary();
+    loadRoomState();
+    loadInventory();
+</script>
+
+</body>
+</html>
